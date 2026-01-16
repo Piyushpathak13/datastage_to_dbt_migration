@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_customer_scd1" DateModified="2024-02-15" TimeModified="14:30:00">
+        <Record Type="Job" Identifier="sample_customer_scd1">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">SCD Type 1 - Updates customer dimension by overwriting existing records with new values</Property>
+        </Record>
+        <!-- Source: Incoming customer updates from staging -->
+        <Record Type="Stage" Identifier="src_stg_customers">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">stg_customers</Property>
+            <Property Name="Schema">staging</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+                <Property Name="Key">true</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">255</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">phone</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">address</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">500</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">city</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">state</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">country</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">source_updated_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Lookup: Existing dimension records -->
+        <Record Type="Stage" Identifier="lkp_dim_customer">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">dim_customer</Property>
+            <Property Name="Schema">warehouse</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+                <Property Name="Key">true</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">phone</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">address</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">city</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">state</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">country</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+        </Record>
+        <!-- Join to match source with existing dimension -->
+        <Record Type="Stage" Identifier="join_scd1_lookup">
+            <Property Name="StageType">PxJoin</Property>
+            <Property Name="JoinType">Left</Property>
+            <Property Name="JoinKeys">customer_id</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">phone</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">address</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">city</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">state</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">country</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">source_updated_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_customer_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transformer: Apply SCD1 logic - determine insert vs update -->
+        <Record Type="Stage" Identifier="transform_scd1">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_customer_key">If IsNull(existing_customer_key) Then NextSurrogateKey() Else existing_customer_key</Property>
+            <Property Name="derivation_customer_id">customer_id</Property>
+            <Property Name="derivation_customer_name">Trim(customer_name)</Property>
+            <Property Name="derivation_email">Downcase(Trim(email))</Property>
+            <Property Name="derivation_phone">Trim(phone)</Property>
+            <Property Name="derivation_address">Trim(address)</Property>
+            <Property Name="derivation_city">Trim(city)</Property>
+            <Property Name="derivation_state">Upcase(Trim(state))</Property>
+            <Property Name="derivation_country">Upcase(Trim(country))</Property>
+            <Property Name="derivation_last_updated">CurrentTimestamp()</Property>
+            <Property Name="derivation_record_action">If IsNull(existing_customer_key) Then 'INSERT' Else 'UPDATE'</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">phone</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">address</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">city</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">state</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">country</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">last_updated</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">record_action</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+        </Record>
+        <!-- Target: Upsert to dimension table -->
+        <Record Type="Stage" Identifier="tgt_dim_customer">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">dim_customer</Property>
+            <Property Name="Schema">warehouse</Property>
+            <Property Name="WriteMode">Upsert</Property>
+            <Property Name="UpsertKey">customer_id</Property>
+        </Record>
+        <!-- Links -->
+        <Record Type="DSLinkType" Identifier="lnk_src_to_join">
+            <Property Name="SourceStage">src_stg_customers</Property>
+            <Property Name="TargetStage">join_scd1_lookup</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_lkp_to_join">
+            <Property Name="SourceStage">lkp_dim_customer</Property>
+            <Property Name="TargetStage">join_scd1_lookup</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_join_to_transform">
+            <Property Name="SourceStage">join_scd1_lookup</Property>
+            <Property Name="TargetStage">transform_scd1</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_tgt">
+            <Property Name="SourceStage">transform_scd1</Property>
+            <Property Name="TargetStage">tgt_dim_customer</Property>
+        </Record>
+    </Job>
+</DSExport>

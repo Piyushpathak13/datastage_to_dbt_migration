@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_balance_optimizer" DateModified="2026-01-08" TimeModified="14:30:00">
+        <Record Type="Job" Identifier="sample_balance_optimizer">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">Demonstrates data balancing and redistribution for optimal parallel processing of transaction data</Property>
+        </Record>
+        <!-- Source: Transaction data with potential skew -->
+        <Record Type="Stage" Identifier="src_transactions">
+            <Property Name="StageType">OracleConnector</Property>
+            <Property Name="TableName">transactions</Property>
+            <Property Name="Schema">raw</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_id</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">account_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_date</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">15</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">currency_code</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">3</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">channel</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">status</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+        </Record>
+        <!-- Balance Optimizer Stage: Redistribute data evenly across partitions -->
+        <Record Type="Stage" Identifier="balance_transactions">
+            <Property Name="StageType">PxBalancer</Property>
+            <Property Name="BalanceMethod">RoundRobin</Property>
+            <Property Name="Description">Redistributes skewed transaction data evenly across parallel partitions</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_id</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">account_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_date</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">15</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">currency_code</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">3</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">channel</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">status</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transform: Add computed columns after balancing -->
+        <Record Type="Stage" Identifier="transform_transactions">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_transaction_id">transaction_id</Property>
+            <Property Name="derivation_account_id">account_id</Property>
+            <Property Name="derivation_customer_id">customer_id</Property>
+            <Property Name="derivation_transaction_date">transaction_date</Property>
+            <Property Name="derivation_transaction_type">Upcase(Trim(transaction_type))</Property>
+            <Property Name="derivation_amount">amount</Property>
+            <Property Name="derivation_currency_code">currency_code</Property>
+            <Property Name="derivation_merchant_id">merchant_id</Property>
+            <Property Name="derivation_merchant_category">merchant_category</Property>
+            <Property Name="derivation_channel">Upcase(channel)</Property>
+            <Property Name="derivation_status">status</Property>
+            <Property Name="derivation_region">region</Property>
+            <Property Name="derivation_amount_category">If amount >= 10000 Then 'HIGH' Else If amount >= 1000 Then 'MEDIUM' Else 'LOW'</Property>
+            <Property Name="derivation_is_credit">If transaction_type = 'CREDIT' Then 1 Else 0</Property>
+            <Property Name="derivation_is_debit">If transaction_type = 'DEBIT' Then 1 Else 0</Property>
+            <Property Name="derivation_transaction_year">Year(transaction_date)</Property>
+            <Property Name="derivation_transaction_month">Month(transaction_date)</Property>
+            <Property Name="derivation_transaction_day">DayOfMonth(transaction_date)</Property>
+            <Property Name="derivation_processed_timestamp">CurrentTimestamp()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_id</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">account_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_date</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">15</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">currency_code</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">3</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">channel</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">status</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">amount_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">10</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_credit</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_debit</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_year</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_month</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_day</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">processed_timestamp</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Filter: Keep only completed transactions -->
+        <Record Type="Stage" Identifier="filter_completed">
+            <Property Name="StageType">PxFilter</Property>
+            <Property Name="Where">status = 'COMPLETED'</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_id</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">account_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_date</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">currency_code</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">channel</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">status</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">amount_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_credit</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_debit</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_year</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_month</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_day</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">processed_timestamp</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Aggregator: Summary by region and merchant category -->
+        <Record Type="Stage" Identifier="agg_region_merchant">
+            <Property Name="StageType">PxAggregator</Property>
+            <Property Name="GroupKeys">region,merchant_category,transaction_year,transaction_month</Property>
+            <Property Name="aggregation_total_transactions">Count(transaction_id)</Property>
+            <Property Name="aggregation_total_amount">Sum(amount)</Property>
+            <Property Name="aggregation_avg_amount">Mean(amount)</Property>
+            <Property Name="aggregation_min_amount">Min(amount)</Property>
+            <Property Name="aggregation_max_amount">Max(amount)</Property>
+            <Property Name="aggregation_unique_customers">CountDistinct(customer_id)</Property>
+            <Property Name="aggregation_unique_accounts">CountDistinct(account_id)</Property>
+            <Property Name="aggregation_unique_merchants">CountDistinct(merchant_id)</Property>
+            <Property Name="aggregation_credit_count">Sum(is_credit)</Property>
+            <Property Name="aggregation_debit_count">Sum(is_debit)</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">merchant_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_year</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_month</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_transactions</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">18</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">15</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">15</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">15</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_customers</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_accounts</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_merchants</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">credit_count</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">debit_count</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+        </Record>
+        <!-- Target: Transaction summary table -->
+        <Record Type="Stage" Identifier="tgt_transaction_summary">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">fct_transaction_summary</Property>
+            <Property Name="Schema">analytics</Property>
+        </Record>
+        <!-- Link definitions -->
+        <Record Type="DSLinkType" Identifier="lnk_src_to_balance">
+            <Property Name="SourceStage">src_transactions</Property>
+            <Property Name="TargetStage">balance_transactions</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_balance_to_transform">
+            <Property Name="SourceStage">balance_transactions</Property>
+            <Property Name="TargetStage">transform_transactions</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_filter">
+            <Property Name="SourceStage">transform_transactions</Property>
+            <Property Name="TargetStage">filter_completed</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_filter_to_agg">
+            <Property Name="SourceStage">filter_completed</Property>
+            <Property Name="TargetStage">agg_region_merchant</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_agg_to_tgt">
+            <Property Name="SourceStage">agg_region_merchant</Property>
+            <Property Name="TargetStage">tgt_transaction_summary</Property>
+        </Record>
+    </Job>
+</DSExport>

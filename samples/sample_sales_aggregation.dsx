@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_sales_aggregation" DateModified="2024-02-20" TimeModified="10:30:00">
+        <Record Type="Job" Identifier="sample_sales_aggregation">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">Aggregates sales data by region and product category with multiple aggregation functions</Property>
+        </Record>
+        <!-- Source: Sales transactions -->
+        <Record Type="Stage" Identifier="src_sales_transactions">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">sales_transactions</Property>
+            <Property Name="Schema">raw</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">store_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">quantity</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">10</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">discount_pct</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">5</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">12</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">cost_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">12</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+        </Record>
+        <!-- Aggregator: Group by Region and Product Category -->
+        <Record Type="Stage" Identifier="agg_by_region_category">
+            <Property Name="StageType">PxAggregator</Property>
+            <Property Name="GroupKeys">region,product_category</Property>
+            <Property Name="aggregation_total_sales">Sum(total_amount)</Property>
+            <Property Name="aggregation_total_cost">Sum(cost_amount)</Property>
+            <Property Name="aggregation_total_quantity">Sum(quantity)</Property>
+            <Property Name="aggregation_avg_sale_amount">Mean(total_amount)</Property>
+            <Property Name="aggregation_avg_unit_price">Mean(unit_price)</Property>
+            <Property Name="aggregation_avg_discount">Mean(discount_pct)</Property>
+            <Property Name="aggregation_min_sale">Min(total_amount)</Property>
+            <Property Name="aggregation_max_sale">Max(total_amount)</Property>
+            <Property Name="aggregation_transaction_count">Count(transaction_id)</Property>
+            <Property Name="aggregation_unique_products">CountDistinct(product_id)</Property>
+            <Property Name="aggregation_unique_stores">CountDistinct(store_id)</Property>
+            <Property Name="aggregation_first_transaction">First(transaction_date)</Property>
+            <Property Name="aggregation_last_transaction">Last(transaction_date)</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_sales</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_quantity</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_sale_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_discount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_sale</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_sale</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_count</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_products</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_stores</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">first_transaction</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">last_transaction</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transformer: Calculate derived metrics -->
+        <Record Type="Stage" Identifier="transform_metrics">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_region">Upcase(region)</Property>
+            <Property Name="derivation_product_category">Trim(product_category)</Property>
+            <Property Name="derivation_total_sales">Round(total_sales, 2)</Property>
+            <Property Name="derivation_total_cost">Round(total_cost, 2)</Property>
+            <Property Name="derivation_total_quantity">total_quantity</Property>
+            <Property Name="derivation_gross_profit">Round(total_sales - total_cost, 2)</Property>
+            <Property Name="derivation_profit_margin">If total_sales > 0 Then Round((total_sales - total_cost) / total_sales * 100, 2) Else 0</Property>
+            <Property Name="derivation_avg_sale_amount">Round(avg_sale_amount, 2)</Property>
+            <Property Name="derivation_avg_unit_price">Round(avg_unit_price, 2)</Property>
+            <Property Name="derivation_avg_discount">Round(avg_discount, 2)</Property>
+            <Property Name="derivation_min_sale">Round(min_sale, 2)</Property>
+            <Property Name="derivation_max_sale">Round(max_sale, 2)</Property>
+            <Property Name="derivation_sale_range">Round(max_sale - min_sale, 2)</Property>
+            <Property Name="derivation_transaction_count">transaction_count</Property>
+            <Property Name="derivation_unique_products">unique_products</Property>
+            <Property Name="derivation_unique_stores">unique_stores</Property>
+            <Property Name="derivation_avg_per_store">If unique_stores > 0 Then Round(total_sales / unique_stores, 2) Else 0</Property>
+            <Property Name="derivation_first_transaction">first_transaction</Property>
+            <Property Name="derivation_last_transaction">last_transaction</Property>
+            <Property Name="derivation_load_timestamp">CurrentTimestamp()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_sales</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_quantity</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">gross_profit</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">profit_margin</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_sale_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_discount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_sale</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_sale</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">sale_range</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">transaction_count</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_products</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_stores</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_per_store</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">first_transaction</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">last_transaction</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">load_timestamp</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Target: Summary table -->
+        <Record Type="Stage" Identifier="tgt_sales_summary">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">fact_sales_summary</Property>
+            <Property Name="Schema">analytics</Property>
+            <Property Name="WriteMode">Truncate</Property>
+        </Record>
+        <!-- Links -->
+        <Record Type="DSLinkType" Identifier="lnk_src_to_agg">
+            <Property Name="SourceStage">src_sales_transactions</Property>
+            <Property Name="TargetStage">agg_by_region_category</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_agg_to_transform">
+            <Property Name="SourceStage">agg_by_region_category</Property>
+            <Property Name="TargetStage">transform_metrics</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_tgt">
+            <Property Name="SourceStage">transform_metrics</Property>
+            <Property Name="TargetStage">tgt_sales_summary</Property>
+        </Record>
+    </Job>
+</DSExport>

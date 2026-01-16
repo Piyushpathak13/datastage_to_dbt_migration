@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_daily_metrics_aggregation" DateModified="2024-02-20" TimeModified="14:00:00">
+        <Record Type="Job" Identifier="sample_daily_metrics_aggregation">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">Aggregates daily website metrics with statistical functions and running calculations</Property>
+        </Record>
+        <!-- Source: Website event logs -->
+        <Record Type="Stage" Identifier="src_website_events">
+            <Property Name="StageType">ODBCConnector</Property>
+            <Property Name="TableName">website_events</Property>
+            <Property Name="Schema">logs</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">event_id</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">event_timestamp</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">event_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">user_id</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">session_id</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">page_url</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">500</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">page_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">device_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">country</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">page_load_time_ms</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">time_on_page_sec</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_bounce</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_conversion</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">revenue</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">10</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+        </Record>
+        <!-- Aggregator: Daily metrics by page category and device -->
+        <Record Type="Stage" Identifier="agg_daily_metrics">
+            <Property Name="StageType">PxAggregator</Property>
+            <Property Name="GroupKeys">event_date,page_category,device_type</Property>
+            <Property Name="aggregation_total_events">Count(event_id)</Property>
+            <Property Name="aggregation_unique_users">CountDistinct(user_id)</Property>
+            <Property Name="aggregation_unique_sessions">CountDistinct(session_id)</Property>
+            <Property Name="aggregation_unique_pages">CountDistinct(page_url)</Property>
+            <Property Name="aggregation_total_page_views">Sum(1)</Property>
+            <Property Name="aggregation_total_bounces">Sum(is_bounce)</Property>
+            <Property Name="aggregation_total_conversions">Sum(is_conversion)</Property>
+            <Property Name="aggregation_total_revenue">Sum(revenue)</Property>
+            <Property Name="aggregation_avg_load_time">Mean(page_load_time_ms)</Property>
+            <Property Name="aggregation_min_load_time">Min(page_load_time_ms)</Property>
+            <Property Name="aggregation_max_load_time">Max(page_load_time_ms)</Property>
+            <Property Name="aggregation_stddev_load_time">StdDev(page_load_time_ms)</Property>
+            <Property Name="aggregation_avg_time_on_page">Mean(time_on_page_sec)</Property>
+            <Property Name="aggregation_median_time_on_page">Median(time_on_page_sec)</Property>
+            <Property Name="aggregation_total_time_on_site">Sum(time_on_page_sec)</Property>
+            <Property Name="aggregation_variance_time">Variance(time_on_page_sec)</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">event_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">page_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">device_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_events</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_users</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_sessions</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_pages</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_page_views</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_bounces</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_conversions</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_revenue</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_load_time</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_load_time</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_load_time</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">stddev_load_time</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_time_on_page</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">median_time_on_page</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_time_on_site</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">variance_time</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transformer: Calculate KPIs and rates -->
+        <Record Type="Stage" Identifier="transform_kpis">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_event_date">event_date</Property>
+            <Property Name="derivation_page_category">Trim(page_category)</Property>
+            <Property Name="derivation_device_type">Trim(device_type)</Property>
+            <Property Name="derivation_total_events">total_events</Property>
+            <Property Name="derivation_unique_users">unique_users</Property>
+            <Property Name="derivation_unique_sessions">unique_sessions</Property>
+            <Property Name="derivation_unique_pages">unique_pages</Property>
+            <Property Name="derivation_total_page_views">total_page_views</Property>
+            <Property Name="derivation_pages_per_session">If unique_sessions > 0 Then Round(total_page_views / unique_sessions, 2) Else 0</Property>
+            <Property Name="derivation_total_bounces">total_bounces</Property>
+            <Property Name="derivation_bounce_rate">If unique_sessions > 0 Then Round(total_bounces / unique_sessions * 100, 2) Else 0</Property>
+            <Property Name="derivation_total_conversions">total_conversions</Property>
+            <Property Name="derivation_conversion_rate">If unique_sessions > 0 Then Round(total_conversions / unique_sessions * 100, 2) Else 0</Property>
+            <Property Name="derivation_total_revenue">Round(total_revenue, 2)</Property>
+            <Property Name="derivation_revenue_per_session">If unique_sessions > 0 Then Round(total_revenue / unique_sessions, 2) Else 0</Property>
+            <Property Name="derivation_revenue_per_user">If unique_users > 0 Then Round(total_revenue / unique_users, 2) Else 0</Property>
+            <Property Name="derivation_avg_load_time_ms">Round(avg_load_time, 0)</Property>
+            <Property Name="derivation_min_load_time_ms">min_load_time</Property>
+            <Property Name="derivation_max_load_time_ms">max_load_time</Property>
+            <Property Name="derivation_stddev_load_time">Round(stddev_load_time, 2)</Property>
+            <Property Name="derivation_avg_time_on_page_sec">Round(avg_time_on_page, 0)</Property>
+            <Property Name="derivation_median_time_on_page_sec">Round(median_time_on_page, 0)</Property>
+            <Property Name="derivation_total_time_on_site_min">Round(total_time_on_site / 60, 2)</Property>
+            <Property Name="derivation_avg_session_duration_sec">If unique_sessions > 0 Then Round(total_time_on_site / unique_sessions, 0) Else 0</Property>
+            <Property Name="derivation_load_timestamp">CurrentTimestamp()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">event_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">page_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">device_type</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_events</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_users</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_sessions</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_pages</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_page_views</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">pages_per_session</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_bounces</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">bounce_rate</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_conversions</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">conversion_rate</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_revenue</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">revenue_per_session</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">revenue_per_user</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_load_time_ms</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_load_time_ms</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_load_time_ms</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">stddev_load_time</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_time_on_page_sec</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">median_time_on_page_sec</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_time_on_site_min</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_session_duration_sec</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">load_timestamp</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Target: Daily metrics fact table -->
+        <Record Type="Stage" Identifier="tgt_daily_metrics">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">fact_daily_web_metrics</Property>
+            <Property Name="Schema">analytics</Property>
+            <Property Name="WriteMode">Upsert</Property>
+            <Property Name="UpsertKey">event_date,page_category,device_type</Property>
+        </Record>
+        <!-- Links -->
+        <Record Type="DSLinkType" Identifier="lnk_src_to_agg">
+            <Property Name="SourceStage">src_website_events</Property>
+            <Property Name="TargetStage">agg_daily_metrics</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_agg_to_transform">
+            <Property Name="SourceStage">agg_daily_metrics</Property>
+            <Property Name="TargetStage">transform_kpis</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_tgt">
+            <Property Name="SourceStage">transform_kpis</Property>
+            <Property Name="TargetStage">tgt_daily_metrics</Property>
+        </Record>
+    </Job>
+</DSExport>

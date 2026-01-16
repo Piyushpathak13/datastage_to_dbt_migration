@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_customer_transform" DateModified="2024-01-01" TimeModified="10:00:00">
+        <Record Type="Job" Identifier="sample_customer_transform">
+            <Property Name="JobType">Parallel</Property>
+        </Record>
+        <Record Type="Stage" Identifier="src_customers">
+            <Property Name="StageType">PxSequentialFile</Property>
+            <Property Name="TableName">raw_customers</Property>
+            <Property Name="Schema">raw</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">255</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">created_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">status</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="transform_customers">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_customer_id">customer_id</Property>
+            <Property Name="derivation_customer_name">Upcase(Trim(customer_name))</Property>
+            <Property Name="derivation_email">Downcase(Trim(email))</Property>
+            <Property Name="derivation_is_active">If status = 'ACTIVE' Then 1 Else 0</Property>
+            <Property Name="derivation_processed_date">CurrentDate()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_active</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">processed_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="filter_active">
+            <Property Name="StageType">PxFilter</Property>
+            <Property Name="Where">is_active = 1</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="tgt_customers">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">dim_customers</Property>
+            <Property Name="Schema">analytics</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_src_to_transform">
+            <Property Name="SourceStage">src_customers</Property>
+            <Property Name="TargetStage">transform_customers</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_filter">
+            <Property Name="SourceStage">transform_customers</Property>
+            <Property Name="TargetStage">filter_active</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_filter_to_tgt">
+            <Property Name="SourceStage">filter_active</Property>
+            <Property Name="TargetStage">tgt_customers</Property>
+        </Record>
+    </Job>
+</DSExport>

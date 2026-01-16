@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_customer_orders_join" DateModified="2024-02-01" TimeModified="09:15:00">
+        <Record Type="Job" Identifier="sample_customer_orders_join">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">Joins customer and order data to create a denormalized view</Property>
+        </Record>
+        <Record Type="Stage" Identifier="src_customers">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">customers</Property>
+            <Property Name="Schema">raw</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_email</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">255</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_segment</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="src_orders">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">orders</Property>
+            <Property Name="Schema">raw</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">12</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_status</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">20</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="join_cust_orders">
+            <Property Name="StageType">PxJoin</Property>
+            <Property Name="JoinType">Left</Property>
+            <Property Name="JoinKeys">customer_id</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_segment</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_status</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="transform_final">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_customer_id">customer_id</Property>
+            <Property Name="derivation_customer_name">Trim(customer_name)</Property>
+            <Property Name="derivation_customer_email">Downcase(customer_email)</Property>
+            <Property Name="derivation_customer_segment">NullToValue(customer_segment, 'Unknown')</Property>
+            <Property Name="derivation_region">Upcase(region)</Property>
+            <Property Name="derivation_order_id">order_id</Property>
+            <Property Name="derivation_order_date">order_date</Property>
+            <Property Name="derivation_total_amount">Round(total_amount, 2)</Property>
+            <Property Name="derivation_is_completed">If order_status = 'COMPLETED' Then 1 Else 0</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_email</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_segment</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">region</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_completed</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="tgt_customer_orders">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">dim_customer_orders</Property>
+            <Property Name="Schema">analytics</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_cust_to_join">
+            <Property Name="SourceStage">src_customers</Property>
+            <Property Name="TargetStage">join_cust_orders</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_orders_to_join">
+            <Property Name="SourceStage">src_orders</Property>
+            <Property Name="TargetStage">join_cust_orders</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_join_to_transform">
+            <Property Name="SourceStage">join_cust_orders</Property>
+            <Property Name="TargetStage">transform_final</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_tgt">
+            <Property Name="SourceStage">transform_final</Property>
+            <Property Name="TargetStage">tgt_customer_orders</Property>
+        </Record>
+    </Job>
+</DSExport>

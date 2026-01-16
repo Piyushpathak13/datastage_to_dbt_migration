@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_product_scd2" DateModified="2024-02-15" TimeModified="16:45:00">
+        <Record Type="Job" Identifier="sample_product_scd2">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">SCD Type 2 - Maintains full history of product dimension changes with effective dates</Property>
+        </Record>
+        <!-- Source: Incoming product updates from staging -->
+        <Record Type="Stage" Identifier="src_stg_products">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">stg_products</Property>
+            <Property Name="Schema">staging</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+                <Property Name="Key">true</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">200</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_subcategory</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">brand</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">10</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">10</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">supplier_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_active</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">source_updated_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Lookup: Current active records in dimension -->
+        <Record Type="Stage" Identifier="lkp_dim_product_current">
+            <Property Name="StageType">DB2Connector</Property>
+            <Property Name="TableName">dim_product</Property>
+            <Property Name="Schema">warehouse</Property>
+            <Property Name="FilterCondition">is_current = 1</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+                <Property Name="Key">true</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_subcategory</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">brand</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">supplier_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_active</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">effective_from</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">effective_to</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_current</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+        </Record>
+        <!-- Join to match source with existing current dimension records -->
+        <Record Type="Stage" Identifier="join_scd2_lookup">
+            <Property Name="StageType">PxJoin</Property>
+            <Property Name="JoinType">Left</Property>
+            <Property Name="JoinKeys">product_id</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_subcategory</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">brand</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">supplier_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_active</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">source_updated_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_product_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_product_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_effective_from</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transformer: Detect changes and apply SCD2 logic -->
+        <Record Type="Stage" Identifier="transform_detect_changes">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_has_changed">If (product_name != existing_product_name Or product_category != existing_product_category Or unit_price != existing_unit_price Or unit_cost != existing_unit_cost) Then 1 Else 0</Property>
+            <Property Name="derivation_is_new">If IsNull(existing_product_key) Then 1 Else 0</Property>
+            <Property Name="derivation_product_id">product_id</Property>
+            <Property Name="derivation_product_name">Trim(product_name)</Property>
+            <Property Name="derivation_product_category">Trim(product_category)</Property>
+            <Property Name="derivation_product_subcategory">Trim(product_subcategory)</Property>
+            <Property Name="derivation_brand">Trim(brand)</Property>
+            <Property Name="derivation_unit_price">Round(unit_price, 2)</Property>
+            <Property Name="derivation_unit_cost">Round(unit_cost, 2)</Property>
+            <Property Name="derivation_supplier_id">supplier_id</Property>
+            <Property Name="derivation_is_active">NullToValue(is_active, 1)</Property>
+            <Property Name="derivation_existing_product_key">existing_product_key</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">has_changed</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_new</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_subcategory</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">brand</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">supplier_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_active</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">existing_product_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+        </Record>
+        <!-- Filter: Route changed or new records -->
+        <Record Type="Stage" Identifier="filter_changed_records">
+            <Property Name="StageType">PxFilter</Property>
+            <Property Name="FilterCondition">has_changed = 1 Or is_new = 1</Property>
+        </Record>
+        <!-- Transformer: Prepare new version records (INSERT) -->
+        <Record Type="Stage" Identifier="transform_new_version">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_product_key">NextSurrogateKey()</Property>
+            <Property Name="derivation_product_id">product_id</Property>
+            <Property Name="derivation_product_name">product_name</Property>
+            <Property Name="derivation_product_category">product_category</Property>
+            <Property Name="derivation_product_subcategory">product_subcategory</Property>
+            <Property Name="derivation_brand">brand</Property>
+            <Property Name="derivation_unit_price">unit_price</Property>
+            <Property Name="derivation_unit_cost">unit_cost</Property>
+            <Property Name="derivation_supplier_id">supplier_id</Property>
+            <Property Name="derivation_is_active">is_active</Property>
+            <Property Name="derivation_effective_from">CurrentDate()</Property>
+            <Property Name="derivation_effective_to">StringToDate('9999-12-31', '%yyyy-%mm-%dd')</Property>
+            <Property Name="derivation_is_current">1</Property>
+            <Property Name="derivation_created_at">CurrentTimestamp()</Property>
+            <Property Name="derivation_updated_at">CurrentTimestamp()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_subcategory</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">brand</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">supplier_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_active</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">effective_from</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">effective_to</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_current</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">created_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">updated_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transformer: Prepare expire records (UPDATE existing to close) -->
+        <Record Type="Stage" Identifier="transform_expire_old">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_product_key">existing_product_key</Property>
+            <Property Name="derivation_effective_to">DateOffsetByComponents(CurrentDate(), 0, 0, -1)</Property>
+            <Property Name="derivation_is_current">0</Property>
+            <Property Name="derivation_updated_at">CurrentTimestamp()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_key</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">effective_to</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_current</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">updated_at</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Filter: Only expire existing records that changed (not new inserts) -->
+        <Record Type="Stage" Identifier="filter_expire_only">
+            <Property Name="StageType">PxFilter</Property>
+            <Property Name="FilterCondition">has_changed = 1 And is_new = 0</Property>
+        </Record>
+        <!-- Target: Insert new version records -->
+        <Record Type="Stage" Identifier="tgt_dim_product_insert">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">dim_product</Property>
+            <Property Name="Schema">warehouse</Property>
+            <Property Name="WriteMode">Insert</Property>
+        </Record>
+        <!-- Target: Update expired records -->
+        <Record Type="Stage" Identifier="tgt_dim_product_update">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">dim_product</Property>
+            <Property Name="Schema">warehouse</Property>
+            <Property Name="WriteMode">Update</Property>
+            <Property Name="UpdateKey">product_key</Property>
+        </Record>
+        <!-- Links -->
+        <Record Type="DSLinkType" Identifier="lnk_src_to_join">
+            <Property Name="SourceStage">src_stg_products</Property>
+            <Property Name="TargetStage">join_scd2_lookup</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_lkp_to_join">
+            <Property Name="SourceStage">lkp_dim_product_current</Property>
+            <Property Name="TargetStage">join_scd2_lookup</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_join_to_detect">
+            <Property Name="SourceStage">join_scd2_lookup</Property>
+            <Property Name="TargetStage">transform_detect_changes</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_detect_to_filter">
+            <Property Name="SourceStage">transform_detect_changes</Property>
+            <Property Name="TargetStage">filter_changed_records</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_filter_to_new">
+            <Property Name="SourceStage">filter_changed_records</Property>
+            <Property Name="TargetStage">transform_new_version</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_detect_to_expire_filter">
+            <Property Name="SourceStage">transform_detect_changes</Property>
+            <Property Name="TargetStage">filter_expire_only</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_expire_filter_to_transform">
+            <Property Name="SourceStage">filter_expire_only</Property>
+            <Property Name="TargetStage">transform_expire_old</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_new_to_insert">
+            <Property Name="SourceStage">transform_new_version</Property>
+            <Property Name="TargetStage">tgt_dim_product_insert</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_expire_to_update">
+            <Property Name="SourceStage">transform_expire_old</Property>
+            <Property Name="TargetStage">tgt_dim_product_update</Property>
+        </Record>
+    </Job>
+</DSExport>

@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_inventory_aggregation" DateModified="2024-02-20" TimeModified="16:30:00">
+        <Record Type="Job" Identifier="sample_inventory_aggregation">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">Aggregates inventory levels by warehouse with percentile and weighted calculations</Property>
+        </Record>
+        <!-- Source: Inventory snapshots -->
+        <Record Type="Stage" Identifier="src_inventory_snapshot">
+            <Property Name="StageType">OracleConnector</Property>
+            <Property Name="TableName">inventory_snapshot</Property>
+            <Property Name="Schema">warehouse</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">snapshot_id</Property>
+                <Property Name="SqlType">BigInt</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">snapshot_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">warehouse_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">warehouse_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">100</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_sku</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">category</Property>
+                <Property Name="SqlType">VarChar</Property>
+                <Property Name="Length">50</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">quantity_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">quantity_reserved</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">quantity_available</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">reorder_point</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">10</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">days_of_supply</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">is_below_reorder</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+        </Record>
+        <!-- Aggregator: By warehouse and category -->
+        <Record Type="Stage" Identifier="agg_warehouse_inventory">
+            <Property Name="StageType">PxAggregator</Property>
+            <Property Name="GroupKeys">snapshot_date,warehouse_id,warehouse_name,category</Property>
+            <Property Name="aggregation_total_on_hand">Sum(quantity_on_hand)</Property>
+            <Property Name="aggregation_total_reserved">Sum(quantity_reserved)</Property>
+            <Property Name="aggregation_total_available">Sum(quantity_available)</Property>
+            <Property Name="aggregation_avg_on_hand">Mean(quantity_on_hand)</Property>
+            <Property Name="aggregation_min_on_hand">Min(quantity_on_hand)</Property>
+            <Property Name="aggregation_max_on_hand">Max(quantity_on_hand)</Property>
+            <Property Name="aggregation_product_count">Count(product_id)</Property>
+            <Property Name="aggregation_unique_skus">CountDistinct(product_sku)</Property>
+            <Property Name="aggregation_total_inventory_value">Sum(quantity_on_hand * unit_cost)</Property>
+            <Property Name="aggregation_avg_unit_cost">Mean(unit_cost)</Property>
+            <Property Name="aggregation_weighted_avg_cost">Sum(quantity_on_hand * unit_cost) / Sum(quantity_on_hand)</Property>
+            <Property Name="aggregation_avg_days_supply">Mean(days_of_supply)</Property>
+            <Property Name="aggregation_min_days_supply">Min(days_of_supply)</Property>
+            <Property Name="aggregation_max_days_supply">Max(days_of_supply)</Property>
+            <Property Name="aggregation_items_below_reorder">Sum(is_below_reorder)</Property>
+            <Property Name="aggregation_percentile_25_qty">Percentile(quantity_on_hand, 25)</Property>
+            <Property Name="aggregation_percentile_50_qty">Percentile(quantity_on_hand, 50)</Property>
+            <Property Name="aggregation_percentile_75_qty">Percentile(quantity_on_hand, 75)</Property>
+            <Property Name="aggregation_percentile_90_qty">Percentile(quantity_on_hand, 90)</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">snapshot_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">warehouse_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">warehouse_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_reserved</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_available</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_on_hand</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_count</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_skus</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_inventory_value</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">weighted_avg_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_days_supply</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_days_supply</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_days_supply</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">items_below_reorder</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_25_qty</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_50_qty</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_75_qty</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_90_qty</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+        </Record>
+        <!-- Transformer: Calculate additional metrics and health indicators -->
+        <Record Type="Stage" Identifier="transform_inventory_health">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_snapshot_date">snapshot_date</Property>
+            <Property Name="derivation_warehouse_id">warehouse_id</Property>
+            <Property Name="derivation_warehouse_name">Trim(warehouse_name)</Property>
+            <Property Name="derivation_category">Trim(category)</Property>
+            <Property Name="derivation_total_on_hand">total_on_hand</Property>
+            <Property Name="derivation_total_reserved">total_reserved</Property>
+            <Property Name="derivation_total_available">total_available</Property>
+            <Property Name="derivation_reserve_rate">If total_on_hand > 0 Then Round(total_reserved / total_on_hand * 100, 2) Else 0</Property>
+            <Property Name="derivation_avg_on_hand">Round(avg_on_hand, 0)</Property>
+            <Property Name="derivation_min_on_hand">min_on_hand</Property>
+            <Property Name="derivation_max_on_hand">max_on_hand</Property>
+            <Property Name="derivation_inventory_spread">max_on_hand - min_on_hand</Property>
+            <Property Name="derivation_product_count">product_count</Property>
+            <Property Name="derivation_unique_skus">unique_skus</Property>
+            <Property Name="derivation_total_inventory_value">Round(total_inventory_value, 2)</Property>
+            <Property Name="derivation_avg_unit_cost">Round(avg_unit_cost, 2)</Property>
+            <Property Name="derivation_weighted_avg_cost">Round(weighted_avg_cost, 2)</Property>
+            <Property Name="derivation_avg_value_per_sku">If unique_skus > 0 Then Round(total_inventory_value / unique_skus, 2) Else 0</Property>
+            <Property Name="derivation_avg_days_supply">Round(avg_days_supply, 0)</Property>
+            <Property Name="derivation_min_days_supply">min_days_supply</Property>
+            <Property Name="derivation_max_days_supply">max_days_supply</Property>
+            <Property Name="derivation_items_below_reorder">items_below_reorder</Property>
+            <Property Name="derivation_reorder_alert_pct">If product_count > 0 Then Round(items_below_reorder / product_count * 100, 2) Else 0</Property>
+            <Property Name="derivation_inventory_health_score">If avg_days_supply >= 30 And items_below_reorder = 0 Then 'HEALTHY' Else If avg_days_supply >= 14 Then 'WARNING' Else 'CRITICAL'</Property>
+            <Property Name="derivation_percentile_25_qty">Round(percentile_25_qty, 0)</Property>
+            <Property Name="derivation_percentile_50_qty">Round(percentile_50_qty, 0)</Property>
+            <Property Name="derivation_percentile_75_qty">Round(percentile_75_qty, 0)</Property>
+            <Property Name="derivation_percentile_90_qty">Round(percentile_90_qty, 0)</Property>
+            <Property Name="derivation_iqr">Round(percentile_75_qty - percentile_25_qty, 0)</Property>
+            <Property Name="derivation_load_timestamp">CurrentTimestamp()</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">snapshot_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">warehouse_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">warehouse_name</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">category</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_reserved</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_available</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">reserve_rate</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_on_hand</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">inventory_spread</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_count</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unique_skus</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_inventory_value</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_unit_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">weighted_avg_cost</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_value_per_sku</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">avg_days_supply</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">min_days_supply</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">max_days_supply</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">items_below_reorder</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">reorder_alert_pct</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">inventory_health_score</Property>
+                <Property Name="SqlType">VarChar</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_25_qty</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_50_qty</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_75_qty</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">percentile_90_qty</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">iqr</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">load_timestamp</Property>
+                <Property Name="SqlType">Timestamp</Property>
+            </SubRecord>
+        </Record>
+        <!-- Target: Inventory summary -->
+        <Record Type="Stage" Identifier="tgt_inventory_summary">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">fact_inventory_summary</Property>
+            <Property Name="Schema">analytics</Property>
+            <Property Name="WriteMode">Upsert</Property>
+            <Property Name="UpsertKey">snapshot_date,warehouse_id,category</Property>
+        </Record>
+        <!-- Links -->
+        <Record Type="DSLinkType" Identifier="lnk_src_to_agg">
+            <Property Name="SourceStage">src_inventory_snapshot</Property>
+            <Property Name="TargetStage">agg_warehouse_inventory</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_agg_to_transform">
+            <Property Name="SourceStage">agg_warehouse_inventory</Property>
+            <Property Name="TargetStage">transform_inventory_health</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_transform_to_tgt">
+            <Property Name="SourceStage">transform_inventory_health</Property>
+            <Property Name="TargetStage">tgt_inventory_summary</Property>
+        </Record>
+    </Job>
+</DSExport>

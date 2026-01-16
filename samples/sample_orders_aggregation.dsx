@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DSExport>
+    <Header>
+        <Product>IBM InfoSphere DataStage</Product>
+        <ExportingVersion>11.7</ExportingVersion>
+    </Header>
+    <Job Identifier="sample_orders_aggregation" DateModified="2024-01-15" TimeModified="14:30:00">
+        <Record Type="Job" Identifier="sample_orders_aggregation">
+            <Property Name="JobType">Parallel</Property>
+            <Property Name="Description">Aggregates order data by customer and calculates totals</Property>
+        </Record>
+        <Record Type="Stage" Identifier="src_orders">
+            <Property Name="StageType">PxSequentialFile</Property>
+            <Property Name="TableName">raw_orders</Property>
+            <Property Name="Schema">raw</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">product_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">quantity</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">unit_price</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">10</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">discount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Length">5</Property>
+                <Property Name="Scale">2</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="calc_totals">
+            <Property Name="StageType">CTransformerStage</Property>
+            <Property Name="derivation_order_id">order_id</Property>
+            <Property Name="derivation_customer_id">customer_id</Property>
+            <Property Name="derivation_order_date">order_date</Property>
+            <Property Name="derivation_line_total">(quantity * unit_price) * (1 - NullToValue(discount, 0))</Property>
+            <Property Name="derivation_order_year">Year(order_date)</Property>
+            <Property Name="derivation_order_month">Month(order_date)</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_date</Property>
+                <Property Name="SqlType">Date</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">line_total</Property>
+                <Property Name="SqlType">Decimal</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_year</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_month</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="agg_by_customer">
+            <Property Name="StageType">PxAggregator</Property>
+            <Property Name="GroupByKeys">customer_id, order_year, order_month</Property>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">customer_id</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_year</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">order_month</Property>
+                <Property Name="SqlType">Integer</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_orders</Property>
+                <Property Name="SqlType">Integer</Property>
+                <Property Name="Aggregation">Count</Property>
+            </SubRecord>
+            <SubRecord Type="MetaColumn">
+                <Property Name="Name">total_amount</Property>
+                <Property Name="SqlType">Decimal</Property>
+                <Property Name="Aggregation">Sum</Property>
+            </SubRecord>
+        </Record>
+        <Record Type="Stage" Identifier="tgt_customer_summary">
+            <Property Name="StageType">PostgreSQLConnector</Property>
+            <Property Name="TableName">fact_customer_orders</Property>
+            <Property Name="Schema">analytics</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_src_to_calc">
+            <Property Name="SourceStage">src_orders</Property>
+            <Property Name="TargetStage">calc_totals</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_calc_to_agg">
+            <Property Name="SourceStage">calc_totals</Property>
+            <Property Name="TargetStage">agg_by_customer</Property>
+        </Record>
+        <Record Type="DSLinkType" Identifier="lnk_agg_to_tgt">
+            <Property Name="SourceStage">agg_by_customer</Property>
+            <Property Name="TargetStage">tgt_customer_summary</Property>
+        </Record>
+    </Job>
+</DSExport>
